@@ -171,5 +171,6 @@ class IndieauthController < ApplicationController
       valid = false
       authorization_request.destroy!
     end
+    return valid
   end
 end

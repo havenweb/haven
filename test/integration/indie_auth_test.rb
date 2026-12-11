@@ -168,6 +168,46 @@ class IndieAuthTest < ActionDispatch::IntegrationTest
      assert_response :bad_request
   end
 
+  test "Rejects expired IndieAuth token request even with invalid code_verifier" do
+     context = create_washington_auth_request("profile email")
+     assert_response :redirect
+
+     db_auth_request = User.find(1).indie_auth_requests.last
+     db_auth_request.update!(created_at: 11.minutes.ago)
+
+     assert_no_difference("IndieAuthToken.count") do
+       post indie_token_endpoint_path, params: {
+         "grant_type" => "authorization_code",
+         "code" => db_auth_request.code,
+         "client_id" => context["client_id"],
+         "redirect_uri" => context["redirect_uri"],
+         "code_verifier" => context["code_verifier"] + "1"
+       }
+     end
+
+     assert_response :unauthorized
+     assert_nil IndieAuthRequest.find_by(id: db_auth_request.id)
+   end
+
+   test "Rejects expired IndieAuth profile request even with invalid code_verifier" do
+     context = create_washington_auth_request("profile email")
+     assert_response :redirect
+
+     db_auth_request = User.find(1).indie_auth_requests.last
+     db_auth_request.update!(created_at: 11.minutes.ago)
+
+     post indie_auth_profile_path, params: {
+       "grant_type" => "authorization_code",
+       "code" => db_auth_request.code,
+       "client_id" => context["client_id"],
+       "redirect_uri" => context["redirect_uri"],
+       "code_verifier" => context["code_verifier"] + "1"
+     }
+
+     assert_response :unauthorized
+     assert_nil IndieAuthRequest.find_by(id: db_auth_request.id)
+   end
+
    private
 
    # context: scope, state, code_verifier, client_id, redirect_uri
