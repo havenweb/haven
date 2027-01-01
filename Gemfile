@@ -36,7 +36,7 @@ gem 'rails', '= 8.0.5.2'
 #gem 'sqlite3'
 gem 'pg', '~> 1.5.9'
 # Use Puma as the app server
-gem 'puma', '~> 7.2.1'
+gem 'puma', '~> 7.2.3'
 # Use SCSS for stylesheets
 gem 'sass-rails', '~> 5.0'
 # Use Uglifier as compressor for JavaScript assets
